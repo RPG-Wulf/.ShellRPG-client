@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["psutil>=5.9"]
 
 [project.scripts]
+shellrpg = "shellrpg_client.app:main"
 shellrpg-client = "shellrpg_client.app:main"
 
 [project.optional-dependencies]

@@ -44,8 +44,15 @@ python -m venv .venv
 # Alternativ in Bash/Zsh: source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
-python -m shellrpg_client
+shellrpg
 ```
+
+You can also launch the client with `shellrpg-client` or `python -m shellrpg_client`.
+Enter `shellrpg exit` at the game prompt or during character creation to
+return to your shell. The game prompt also accepts `exit` and `quit`.
+Outside the client, `shellrpg exit` returns immediately with status 0
+without contacting a server. To close a running session, enter the
+command in that session's own terminal window.
 
 The dedicated browser surface is provided separately by `ShellRPG-www`.
 The terminal client keeps its own local media previews; WWW image delivery is

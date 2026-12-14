@@ -45,8 +45,15 @@ python -m venv .venv
 # Alternativ in Bash/Zsh: source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
-python -m shellrpg_client
+shellrpg
 ```
+
+Der Client ist auch über `shellrpg-client` und `python -m shellrpg_client` erreichbar.
+Gib im Spielprompt oder in der Charaktererstellung `shellrpg exit` ein, um zur
+Betriebssystem-Shell zurückzukehren. Im Spiel funktionieren auch `exit` und
+`quit`. Außerhalb des Clients kehrt `shellrpg exit` ohne Serververbindung
+sofort mit Status 0 zurück. Zum Beenden einer laufenden Sitzung gib den
+Befehl in deren eigenem Terminalfenster ein.
 
 Der dedizierte Browserzugang läuft getrennt über `ShellRPG-www`.
 Der Terminal-Client behaelt seine lokalen Medienpfade fuer GIF-/ASCII-Vorschau;

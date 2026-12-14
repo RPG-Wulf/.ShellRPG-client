@@ -127,6 +127,23 @@ TITLE_CODE = "38;5;178"
 SHADOW_CODE = "38;5;58"
 MATRIX_HEALTH_REFRESH_SECONDS = 12.0
 LIVE_ANIMATION_REFRESH_SECONDS = 1.0
+EXIT_COMMAND = "shellrpg exit"
+EXIT_COMMANDS = {EXIT_COMMAND, "exit", "quit"}
+
+
+class _ClientExit(Exception):
+    """Unwinds the character wizard and lets the CLI close the session."""
+
+
+def _normalized_exit_command(raw: str) -> str:
+    return " ".join(raw.lower().split())
+
+
+def _read_character_input(session: ReservedRenderSession, lines: list[str], prompt: str) -> str:
+    raw = session.read(lines, prompt).strip()
+    if _normalized_exit_command(raw) == EXIT_COMMAND:
+        raise _ClientExit
+    return raw
 
 
 # Aktiviert unter Windows nach Möglichkeit ANSI-Escapes für Cursorbewegung und Farben.
@@ -370,10 +387,11 @@ def choose_from_list(
         columns = session.renderer.terminal_size().columns
         entries = [f"{idx}. {option}" for idx, option in enumerate(options, start=1)]
         prompt = format_wizard_prompt(cwd, columns, "Auswahl 1-" + str(len(options)))
-        raw = session.read(
+        raw = _read_character_input(
+            session,
             build_scroll_panel_lines(columns, title, subtitle, entries, footer="Waehle eine Zahl und bestaetige mit Enter."),
             prompt,
-        ).strip()
+        )
         if raw.isdigit() and 1 <= int(raw) <= len(options):
             return options[int(raw) - 1]
         session.render(
@@ -398,10 +416,11 @@ def ask_name(session: ReservedRenderSession, cwd: Path) -> str:
             "Erlaubt sind 1 bis 32 sichtbare Zeichen.",
             "Die Schriftrolle bleibt waehrend der Eingabe oberhalb der Prompt-Zeile verankert.",
         ]
-        raw = session.read(
+        raw = _read_character_input(
+            session,
             build_scroll_panel_lines(columns, "Namenssiegel", "Schriftrolle des Erwachens", entries, footer="Beispiel: Wuffie"),
             format_wizard_prompt(cwd, columns, "Name"),
-        ).strip()
+        )
         if 1 <= len(raw) <= 32:
             return raw
         session.render(
@@ -428,7 +447,8 @@ def allocate_attributes(session: ReservedRenderSession, cwd: Path, points: int =
             entries.append(f"{idx}. {key:<13} {base[key]}")
         entries.append("")
         entries.append("Enter schliesst die Verteilung mit dem aktuellen Stand ab.")
-        raw = session.read(
+        raw = _read_character_input(
+            session,
             build_scroll_panel_lines(
                 columns,
                 "Attributverteilung",
@@ -437,7 +457,7 @@ def allocate_attributes(session: ReservedRenderSession, cwd: Path, points: int =
                 footer="Waehle eine Zahl, um genau einen Punkt zu vergeben.",
             ),
             format_wizard_prompt(cwd, columns, "Attribut"),
-        ).strip()
+        )
         if not raw:
             break
         if raw.isdigit() and 1 <= int(raw) <= len(keys):
@@ -495,7 +515,8 @@ def run_character_creation(
             "",
             *[f"{key:<13} {value}" for key, value in attrs.items()],
         ]
-        session.read(
+        _read_character_input(
+            session,
             build_scroll_panel_lines(
                 summary_columns,
                 "Siegel abgeschlossen",
@@ -1852,12 +1873,9 @@ def print_command_feedback(snapshot: dict, command: str, renderer: str | None) -
         print(media_preview)
 
 
-# Führt den Hauptloop des Clients aus und verbindet Shell-Kommandos, Spielkommandos, Intro und Charaktererstellung.
 def main(argv: list[str] | None = None) -> int:
-    enable_ansi_support()
-    tty = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
-    renderer = ReservedTerminalRenderer(use_cursor=tty)
     parser = argparse.ArgumentParser(description=f"ShellRPG terminal Phase {RELEASE_VERSION} client")
+    parser.add_argument("action", nargs="?", choices=("exit",), help="Kehrt ohne Serververbindung zur Betriebssystem-Shell zurück.")
     parser.add_argument("--server", help="Basis-URL des ShellRPG-Servers. Standard: bekannte Hosts prüfen.")
     parser.add_argument("--discover", action="store_true", help="Gibt die URL des ersten verfügbaren ShellRPG-Servers aus.")
     parser.add_argument("--command", help="Führt genau ein Spielkommando aus und beendet sich dann.")
@@ -1865,6 +1883,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--new-character", action="store_true", help="Erzwingt die Charaktererstellung auch dann, wenn bereits ein Profil existiert.")
     parser.add_argument("--ascii", action="store_true", help="Zeigt das Graufurter Tor in ASCII.")
     args = parser.parse_args(argv)
+    if args.action == "exit" or _normalized_exit_command(args.command or "") in EXIT_COMMANDS:
+        return 0
+    try:
+        return _run_client(args)
+    except _ClientExit:
+        print("Sitzung beendet.")
+        return 0
+
+
+# Führt den Hauptloop des Clients aus und verbindet Shell-Kommandos, Spielkommandos, Intro und Charaktererstellung.
+def _run_client(args: argparse.Namespace) -> int:
+    enable_ansi_support()
+    tty = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+    renderer = ReservedTerminalRenderer(use_cursor=tty)
     if args.ascii:
         print("\n".join(GATE_ART))
         return 0
@@ -1974,7 +2006,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cwd = current_cwd
     media_renderer = detect_media_renderer()
-    print(color("Spielbefehle und Shell-Befehle teilen sich jetzt denselben Prompt. 'quit' oder 'exit' beendet nur den Client.", "90"))
+    print(color("Spiel- und Shell-Befehle teilen sich den Prompt. Mit 'shellrpg exit' beendest du diese Sitzung.", "90"))
     while True:
         with context.render_lock:
             try:
@@ -1989,9 +2021,8 @@ def main(argv: list[str] | None = None) -> int:
             stop_pulse.set()
             if pulse_thread is not None:
                 pulse_thread.join(timeout=1.2)
-        if raw.lower() in {"quit", "exit"}:
-            print("Sitzung beendet.")
-            return 0
+        if _normalized_exit_command(raw) in EXIT_COMMANDS:
+            raise _ClientExit
         if not raw:
             continue
         handled, profile, snapshot = handle_character_command(
