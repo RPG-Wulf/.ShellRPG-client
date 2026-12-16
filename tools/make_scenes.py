@@ -42,10 +42,11 @@ def scene(name, frame):
             rect(x+i, y+5, 2, 4, "#ffd289")
 
     sky, rim, sun = {
-        "harbor": ("#18214a", "#ff9462", "#ffe4a0"),
-        "journey": ("#185266", "#ffd582", "#ffeba6"),
+        "valley": ("#397ac6", "#9ae4fc", "#ffe6ac"),
+        "harbor": ("#397ac6", "#9ae4fc", "#ffe4a0"),
+        "journey": ("#397ac6", "#9ae4fc", "#ffeba6"),
         "forge": ("#170f32", "#bc4136", "#ffc053"),
-        "grove": ("#0d2841", "#34cfad", "#fff4a8"),
+        "grove": ("#397ac6", "#9ae4fc", "#fff4a8"),
         "rift": ("#110e2a", "#783d90", "#ffe1aa"),
     }[name]
     put(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 192 96">
@@ -55,36 +56,60 @@ def scene(name, frame):
     <radialGradient id="glow"><stop stop-color="{sun}"/><stop offset="1" stop-color="{sun}" stop-opacity="0"/></radialGradient></defs>''')
     rect(0, 0, W, 65, "url(#sky)")
     rect(0, 65, W, 31, "url(#sea)")
-    for i in range(76):
-        disc(dice.randrange(W), dice.randrange(40), .42+.21*cos(i+a), sun)
-    if name != "rift":
-        disc(122, 34, 32, "url(#glow)")
-        disc(122, 34, 13, sun)
-    for k, color in enumerate(("#544360", "#26304c")):
-        d = "".join(f"L{x} {dice.randrange(31+k*11, 58+k*6)}" for x in range(-10, 221, 12))
+    # Blue sky is a replaceable plane. The terminal draws the light source.
+    if name in {"rift", "forge"}:
+        for i in range(76):
+            disc(dice.randrange(W), dice.randrange(40), .42+.21*cos(i+a), sun)
+    for k, color in enumerate(("#7d88a4", "#465571")):
+        d = "".join(f"L{x} {dice.randrange(31+k*11, 58+k*6)+max(0, 15-abs(100-x)//4)}"
+                    for x in range(-10, 221, 12))
         path("M-12 65"+d+"V65Z", color)
-    if name == "harbor":
+    if name == "valley":
+        # A fixed viewpoint on the edge of a meadow. Only wind, sparks
+        # and a few wisps over the tree line move in the foreground.
+        path("M0 49Q41 44 74 61Q91 67 122 58T192 46V81H0Z", "#344965")
+        for i in range(55):
+            x = i * 4
+            pine(x, 68, 3+abs(x-98)*.13+dice.randrange(9), "#283f52")
+        for i in range(3):
+            x = 81 + i*29 + 3*sin(a+i)
+            put(f'<ellipse cx="{x}" cy="{56+i*3}" rx="{20+i*4}" ry="1.2" fill="#d7ddcb" opacity=".3"/>')
+        rect(0, 61, W, 35, "#718852")
+        path("M0 60H55L71 67H0ZM192 55L123 68H192Z", "#344f44")
+        # A pale trail curls between the two low ridges.
+        path("M105 61Q79 63 107 67Q155 75 108 81Q88 85 115 96H74Q63 83 105 78Q138 73 104 69Q68 63 105 61Z", "#d9b670")
+        for i in range(3):
+            tower(13+13*i, (41, 28, 38)[i], "#1d293f")
+        path("M0 54Q40 52 88 77L54 96H0Z", "#192f37")
+        path("M192 50Q155 74 123 82L140 96H192Z", "#172e39")
+        for x in (2, 48, 54, 153, 162, 175, 188, 193):
+            pine(x, 70, 18+dice.randrange(23)+(x-150)*.7 if x>150 else 9+dice.randrange(21))
+        for i in range(155):
+            x = dice.randrange(W)
+            if 62 < x < 128:
+                continue
+            y = dice.randrange(75, 99)
+            sway = 2*sin(a+.13*x+i*.2)
+            path(f"M{x} {y}l{sway-1} -{dice.randrange(3,10)}L{x+1} {y}Z", "#0c212a")
+            if i % 4 == 0:
+                disc(x+sway, y-6, 1, "#d3944a")
+        for i in range(46):
+            x = dice.randrange(W)+2*sin(a+i)
+            y = dice.randrange(40, 90)+1.4*cos(a+i*3)
+            disc(x, y, .65+.53*sin(a+i), "#ffe199")
+    elif name == "harbor":
         for i in range(3):
             tower(i*14+7, (29, 42, 37)[i])
         path("M0 54L41 49L61 65H0Z")
+        rect(0, 65, W, 31, "#44779b")
         path("M192 43L167 56L151 65H192Z")
         for i in range(5):
             pine(169+i*6, 61, 14+dice.randrange(15))
         for i in range(99):
             x, y = dice.randrange(W), dice.randrange(67, 96)
-            dx = x+4*sin(i+a)
+            dx = x+1.5*sin(i+a)
             rect(dx, y, dice.randrange(3, 15), 1 if y < 80 else 2,
-                 sun if abs(dx-121) < 14+6*cos(y+a) else "#303459")
-        x = (225*t - 18)
-        put(f'<g transform="translate({x} {77+1.4*sin(3*a)}) rotate({3*sin(3*a)})">')
-        path("M-17 -5H18L10 1H-10Z")
-        rect(-2, -33, 1.8, 30)
-        path("M-3 -31Q-16 -23 -13 -8L-3 -10Z", "#f7c37a")
-        path("M1 -29L14 -9L1 -10Z", "#ae4538")
-        rect(-13, -4, 25, 1, sun)
-        put("</g>")
-        for i in range(4):
-            rect(x-30-i, 78+i*2, 16+5*sin(i+4*a), 1, "#f7b669")
+                 "#98c9d3" if i % 3 else "#303459")
         path("M0 75L30 85L38 96H0ZM192 77L162 89L156 96H192Z")
     elif name in ("journey", "grove"):
         rect(0, 64, W, 32)
@@ -171,7 +196,7 @@ def scene(name, frame):
 def main():
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
-        for name in ("harbor", "journey", "grove", "forge", "rift"):
+        for name in ("valley", "harbor", "journey", "grove", "forge", "rift"):
             for i in range(N):
                 subprocess.run(["rsvg-convert", "-o", f"{temp}/{i:02}.png"],
                                input=scene(name, i), check=True)

@@ -6,11 +6,13 @@ import json
 import sys
 import threading
 import warnings
+from dataclasses import replace
 from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from .daylight import atlas_lighting
 from .gif import MAX_FILE, decode
 from .playback import Display
 from .theme import safe
@@ -149,6 +151,8 @@ class LiveScene:
                 fresh = self.client.state()
                 key = scene_id(fresh)
                 clip = self.client.movie(key) if key else None
+            if clip:
+                clip = replace(clip, lighting=atlas_lighting(fresh["activity_scene"]))
             with self.lock:
                 if serial == self.serial and not self.stop.is_set():
                     self.profile, self.clip = fresh, clip

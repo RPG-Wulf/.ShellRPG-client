@@ -18,7 +18,7 @@ from shellrpg_client.terminal_layout import display_width, strip_ansi
 from shellrpg_client.theme import load_theme, safe
 
 
-@pytest.mark.parametrize("name", ["harbor", "journey", "grove", "forge", "rift"])
+@pytest.mark.parametrize("name", ["valley", "harbor", "journey", "grove", "forge", "rift"])
 def test_real_animated_fixtures(name):
     m = gif.bundled(name)
     assert m.original == (192, 96)
@@ -162,7 +162,7 @@ def test_game_layout_and_no_global_io(monkeypatch):
                       "journal": ["ignored", "older", {"phase": "Ende", "text": "latest"}]})
     assert rows[0] == "HP 8  Mana 1  Gold 6  Lvl 9  XP 220"
     assert rows[1:] == ["older", "Ende  latest"]
-    assert scene_key({"media_terminal_file": "../../test.gif"}) == "harbor"
+    assert scene_key({"media_terminal_file": "../../test.gif"}) == "valley"
     assert scene_key({"active_action": "walk"}) == "journey"
     assert scene_key({"activity_type": "gather"}) == "grove"
     hud.toggle()

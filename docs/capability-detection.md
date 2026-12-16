@@ -18,6 +18,25 @@ wiederholt die Szene in der vorgegebenen Bildfolge. Grenzen sind 4 MiB,
 Die Kommandozeile hat Vorrang. Der lokale Test dauert 8 Sekunden. Mit
 `--seconds 20` wählst du eine andere Dauer zwischen 0,1 und 300 Sekunden.
 
+## Uhr und Vorschau
+
+Die Animation nimmt die Bildzeiten des GIFs und die Ortszeit getrennt.
+[Python zoneinfo](https://docs.python.org/3/library/zoneinfo.html) liest die
+Zeitzone Europe/Berlin. Bei fehlender Systemdatenbank nutzt der Client die
+mitgelieferte Datei `Berlin.tzif` aus der [IANA-Zeitzonendatenbank](https://data.iana.org/time-zones/tzdb/LICENSE)
+2026f. Sommer- und Winterzeit gelten auch auf Rechnern in anderen Zeitzonen.
+Bei Änderungen der Zeitregeln die mitgelieferte Datei aus einer aktuellen
+tzdata-Installation erneuern, vor dem Paketbau beide Uhrwechsel testen und die
+Binärdatei ohne Zeilenumwandlung übernehmen.
+
+Ein voller Durchlauf mit `--gif-test --tageslauf` zeigt auch den Übergang von
+21 Uhr bis Mitternacht. Mit `--seconds 48` dauert der Durchlauf 48 Sekunden.
+Das Bild mit `--zeit 00:00` muss dieselbe Beleuchtung wie am Ende haben.
+Beim Prüfen der kompakten Ansicht in ASCII und 16 Farben die tatsächliche
+Bewegung des Vordergrunds während der Nacht vergleichen. Für die README
+zeichnet `python3 tools/day_preview.py` die RGB-Ausgabe mit ImageMagick 7
+und Liberation Sans auf.
+
 ## Shell-color
 
 `SHELL_COLOR` und `SHELL_COLOR_PS1_STYLE` übersteuern gespeicherte Werte.
@@ -47,5 +66,5 @@ Es werden keine Vorlagen ausgeführt und keine Shellprofile geändert.
 
 Mit `python3 tools/portable.py` entsteht `dist/shellrpg-client.pyz` aus dem
 Quellbaum. Die Datei muss dieselbe SHA-256-Prüfsumme wie die portable Fassung
-haben. Die fünf mitgelieferten Schleifen lassen sich optional mit
+haben. Die sechs mitgelieferten Schleifen lassen sich optional mit
 `python3 tools/make_scenes.py`, librsvg und ImageMagick neu zeichnen.

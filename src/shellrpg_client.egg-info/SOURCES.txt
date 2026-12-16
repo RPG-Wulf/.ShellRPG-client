@@ -1,5 +1,6 @@
 README.md
 pyproject.toml
+src/shellrpg_client/Berlin.tzif
 src/shellrpg_client/SHELL-COLOR-LICENSE.txt
 src/shellrpg_client/__init__.py
 src/shellrpg_client/__main__.py
@@ -8,6 +9,7 @@ src/shellrpg_client/app.py
 src/shellrpg_client/atlas.py
 src/shellrpg_client/colors.json
 src/shellrpg_client/console.py
+src/shellrpg_client/daylight.py
 src/shellrpg_client/discovery.py
 src/shellrpg_client/gif.py
 src/shellrpg_client/playback.py
@@ -30,9 +32,11 @@ src/shellrpg_client/scenes/grove.gif
 src/shellrpg_client/scenes/harbor.gif
 src/shellrpg_client/scenes/journey.gif
 src/shellrpg_client/scenes/rift.gif
+src/shellrpg_client/scenes/valley.gif
 src/shellrpg_client/session/view_models.py
 src/shellrpg_client/statusline/model.py
 src/shellrpg_client/statusline/spinner.py
+tests/test_daylight.py
 tests/test_entrypoint.py
 tests/test_foundations.py
 tests/test_phase_e.py

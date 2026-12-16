@@ -8,7 +8,7 @@ Deutsch | [English](README.en.md)
 ║  /_/\\   A U F G E R O L L T E   S C H R I F T R O L L E         /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.9.0
+# ShellRPG-client · v0.10.0
 
 ## GIF direkt testen
 
@@ -33,12 +33,13 @@ python3 shellrpg-client.pyz --gif-test
 
 ```sh
 shellrpg-client --gif-test
+shellrpg-client --gif-test --tageslauf
 shellrpg-client --gif-test forge --seconds 15
 shellrpg-client spielen
 ```
 
-- Der Hafen läuft acht Sekunden. Mit **Q** oder **Enter** endet die Vorschau früher.
-  Weitere Szenen sind `journey`, `grove`, `forge` und `rift`. Ein Pfad zu einem
+- Die Vorschau des Tals läuft acht Sekunden. Mit **Q** oder **Enter** endet die Vorschau früher.
+  Weitere Szenen sind `harbor`, `journey`, `grove`, `forge` und `rift`. Ein Pfad zu einem
   eigenen GIF ist ebenfalls möglich. Bei einem Standbild siehst du die Diagnose.
 - Ersetze `--gif-test` durch `spielen` für den [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
   Konto und Figur vorab im Browser anlegen. E-Mail und Passwort werden verdeckt
@@ -56,6 +57,31 @@ shellrpg-client spielen
   [MIT-Lizenz](src/shellrpg_client/SHELL-COLOR-LICENSE.txt) enthalten.
   [Kompatibilität und Testumfang](docs/capability-detection.md) ·
   [Tastatur und Anzeige](docs/terminal-layout.md)
+
+## Berliner Tageslicht
+
+![Das Tal in einem Berliner Tag von Mitternacht bis Mitternacht](docs/berlin.gif)
+
+Der Client berechnet das Licht während der Wiedergabe aus der aktuellen
+Zeit in `Europe/Berlin`. Der Standort und die Aktion der Figur bestimmen das
+Motiv. Die Vorschau und unbekannte Classic-Orte zeigen ein Tal. An der Küste
+bewegen sich Lichtreflexe auf dem Wasser. Im Atlas bleibt die persönliche
+Szene erhalten. Unter Tage und in Innenräumen erscheint kein künstlicher Himmel.
+
+| Berliner Zeit | Szene |
+| --- | --- |
+| 00:00 | Dunkle Nacht mit Sternen und Mondsichel |
+| 06:00 | Morgengrauen mit einem helleren Horizont |
+| 09:00 | Hellblauer Morgenhimmel |
+| 12:00 | Helle Mittagssonne hoch über dem Tal |
+| 15:00 | Helle Sonne und erste Goldtöne am Horizont |
+| 18:00 | Tief stehende Sonne und rotes Abendlicht |
+| 21:00 | Helle, blaue Nacht, die bis Mitternacht dunkler wird |
+
+Die Farben gehen fließend ineinander über. `--gif-test --tageslauf` zeigt den
+Tag in 24 Sekunden. `--gif-test --zeit 06:00` hält nur die Beleuchtung der
+Vorschau fest. Beide Optionen gelten ausschließlich für die eingebauten
+Vorschauen. Eigene GIFs behalten ihre Farben. Die Spieluhr bleibt unverändert.
 
 ## 1. Beschreibung
 
@@ -109,7 +135,7 @@ sofort mit Status 0 zurück. Zum Beenden einer laufenden Sitzung gib den
 Befehl in deren eigenem Terminalfenster ein.
 
 Der dedizierte Browserzugang läuft getrennt über `ShellRPG-www`.
-Classic nutzt die fünf mitgelieferten GIFs passend zur Aktivität. Der Atlas liefert die persönliche Szene der gewählten Figur.
+Classic nutzt die sechs mitgelieferten GIFs passend zur Aktivität. Der Atlas liefert die persönliche Szene der gewählten Figur.
 
 Aktuelle Kanonvorbereitung:
 - kuenftige UI-Texte muessen Monster, Hive, Wildlife, Natur und Daemonen klar

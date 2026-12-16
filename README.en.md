@@ -8,7 +8,7 @@
 ║  /_/\\   U N R O L L E D   S C R O L L                            /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.9.0
+# ShellRPG-client · v0.10.0
 
 ## Try animated GIFs
 
@@ -33,12 +33,13 @@ python3 shellrpg-client.pyz --gif-test
 
 ```sh
 shellrpg-client --gif-test
+shellrpg-client --gif-test --day-cycle
 shellrpg-client --gif-test forge --seconds 15
 shellrpg-client play
 ```
 
-- The harbor plays for eight seconds. **Q** and **Enter** stop it early.
-  Try `journey`, `grove`, `forge`, `rift` or the path to your own GIF.
+- The valley preview plays for eight seconds. **Q** and **Enter** stop it early.
+  Try `harbor`, `journey`, `grove`, `forge`, `rift` or the path to your own GIF.
   The preview reports the frame count and identifies still images.
 - Replace `--gif-test` with `play` to connect to the [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
   Create an account and a character in the browser first. Both email and
@@ -56,6 +57,31 @@ shellrpg-client play
   The 267 color names are included under the [MIT license](src/shellrpg_client/SHELL-COLOR-LICENSE.txt).
   [Compatibility and tests](docs/capability-detection.md) ·
   [Keyboard and display](docs/terminal-layout.md)
+
+## Berlin daylight
+
+![A full day in the valley from midnight to midnight](docs/berlin.gif)
+
+The client renders light during playback using the current time in
+`Europe/Berlin`. The character’s location and activity determine the scene.
+The default preview and unknown Classic locations show a valley. Light ripples
+across the water at the coast. Atlas keeps your character’s own scene. No sky
+is projected indoors or underground.
+
+| Berlin time | Scene |
+| --- | --- |
+| 00:00 | Dark night with stars and a crescent moon |
+| 06:00 | Dawn and a lighter horizon |
+| 09:00 | Pale blue morning sky |
+| 12:00 | Bright overhead sun |
+| 15:00 | Sunshine with the first gold along the horizon |
+| 18:00 | Low sun and the last reds of sunset |
+| 21:00 | Bright blue night fading to darkness at midnight |
+
+Light changes gradually. `--gif-test --day-cycle` shows a day in 24 seconds.
+`--gif-test --time 06:00` fixes the lighting for the preview. Both options
+apply only to the built-in previews. External GIFs keep their original colors
+and the game clock stays unchanged.
 
 ## 1. Description
 

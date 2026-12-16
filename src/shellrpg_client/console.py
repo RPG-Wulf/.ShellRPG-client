@@ -8,6 +8,7 @@ import sys
 import time
 from contextlib import contextmanager
 
+from .daylight import berlin_seconds, light_at
 from .gif import raster
 from .terminal_layout import display_width, fit_text_width
 from .theme import safe
@@ -206,7 +207,7 @@ class Screen:
         self.movie = None
         self.started = 0.0
 
-    def picture(self, clip, now, width, rows):
+    def picture(self, clip, now, width, rows, light=None):
         if clip is not self.movie:
             self.movie, self.started = clip, now
             self.cache.clear()
@@ -215,11 +216,11 @@ class Screen:
         index, delay = clip.at(now-self.started)
         if len(clip.frames) == 1:
             delay = .5
-        key = (width, rows, index)
+        key = (width, rows, index, light.second if light else None)
         if key not in self.cache:
             if len(self.cache) >= 30:
                 self.cache.clear()
-            self.cache[key] = raster(clip, index, width, rows, self.mode)
+            self.cache[key] = raster(clip, index, width, rows, self.mode, light)
         return self.cache[key], delay
 
     def draw(self, lines, prompt, editor, size):
@@ -254,14 +255,16 @@ class Screen:
         sys.stdout.flush()
 
 
-def live_input(view, theme, mode, rows, *, history=(), cwd=None, timeout=None, preview=False):
+def live_input(view, theme, mode, rows, *, history=(), cwd=None, timeout=None, preview=False,
+               preview_clock=None):
     """view() returns a short immutable view of game data. It must not issue requests."""
     if mode == "off":
         name, facts, _, label = view()
         print(*[safe(line) for line in (*facts, label)], sep="\n")
         return input(safe(name) + "> ").strip()
     editor, screen = Editor(history), Screen(mode)
-    until = time.monotonic() + timeout if timeout is not None else None
+    start = time.monotonic()
+    until = start + timeout if timeout is not None else None
     try:
         with keyboard() as keys:
             while True:
@@ -275,7 +278,12 @@ def live_input(view, theme, mode, rows, *, history=(), cwd=None, timeout=None, p
                 lines = [theme.paint(fit_text_width(safe(line), width), mode) for line in facts[:max_lines]]
                 space = max_lines - len(lines)
                 row_count = min(rows, max(0, space-(rows > 1)), 24)
-                picture, delay = screen.picture(clip, now, min(width, 120), row_count)
+                light = None
+                if clip and clip.lighting:
+                    second = preview_clock(now-start) if preview_clock else berlin_seconds()
+                    light = light_at(second)
+                    label = light.label + (" · " + label if label else "")
+                picture, delay = screen.picture(clip, now, min(width, 120), row_count, light)
                 if len(picture) == 1:
                     room = width-display_width(picture[0])-1
                     if room > 2:

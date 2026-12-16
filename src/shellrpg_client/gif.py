@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from importlib.resources import files
 from io import BytesIO
 from pathlib import Path
 from struct import unpack
 
+from .daylight import Painter
+
+BUILTINS = ("valley", "harbor", "journey", "grove", "forge", "rift")
 MAX_FILE = 4 * 1024 * 1024
 MAX_CANVAS = 2_097_152
 MAX_WORK = 32_000_000
@@ -28,6 +31,7 @@ class Movie:
     width: int
     height: int
     frames: tuple[Frame, ...]
+    lighting: str = ""  # Raw user GIFs retain their original colours.
 
     @property
     def duration(self):
@@ -196,11 +200,12 @@ def local_movie(path: Path) -> Movie:
         return decode(stream.read(MAX_FILE + 1))
 
 
-@lru_cache(maxsize=5)
-def bundled(name="harbor"):
-    if name not in {"harbor", "journey", "forge", "grove", "rift"}:
+@lru_cache(maxsize=len(BUILTINS))
+def bundled(name="valley"):
+    if name not in BUILTINS:
         raise ValueError("Unknown scene")
-    return decode(files("shellrpg_client").joinpath("scenes", name + ".gif").read_bytes())
+    data = files("shellrpg_client").joinpath("scenes", name + ".gif").read_bytes()
+    return replace(decode(data), lighting=name)
 
 
 @lru_cache(maxsize=4096)
@@ -221,7 +226,7 @@ def _ink(rgb, mode, back=False):
     return str((40 if back else 30) + (60 if peak >= 170 else 0) + index)
 
 
-def raster(movie, index, columns, rows, mode):
+def raster(movie, index, columns, rows, mode, light=None):
     """Fit the picture to a cell aspect ratio of 1:2. Leave the last column free."""
     rgb = movie.frames[index].rgb
     factor = 1 if mode == "ascii" else 2
@@ -232,21 +237,31 @@ def raster(movie, index, columns, rows, mode):
         width = min(40, columns)
     xs = _samples(movie.width, width)
     ys = _samples(movie.height, height * factor)
+    if height == 1 and movie.lighting in {"harbor", "valley"}:
+        # A single centre scan line misses both meadow grass and wave motion.
+        foreground = max(0, movie.height*5//6 - 1)
+        ys = [foreground] if factor == 1 else [movie.height//4, foreground]
+    painter = (Painter(movie.lighting, light, movie.width, movie.height, index, rgb, len(movie.frames))
+               if movie.lighting and light is not None else None)
+
+    def sample(x, y):
+        off = 3 * (y * movie.width + x)
+        color = rgb[off:off+3]
+        return painter.pixel(color, x, y) if painter else color
+
     lines = []
     shades = " .:;=+*#%@"
     for y in range(height):
         pieces = []
         previous = None
         for x in xs:
-            off = 3 * (ys[factor * y] * movie.width + x)
-            upper = rgb[off:off+3]
+            upper = sample(x, ys[factor*y])
             if mode == "ascii":
                 r, g, b = upper
                 value = (54*r + 183*g + 19*b) / 65280
                 pieces.append(shades[round(math.sqrt(value) * (len(shades)-1))])
                 continue
-            off = 3 * (ys[factor*y+1] * movie.width + x)
-            lower = rgb[off:off+3]
+            lower = sample(x, ys[factor*y+1])
             pair = _ink(upper, mode), _ink(lower, mode, True)
             if pair != previous:
                 pieces.append("\x1b[" + ";".join(pair) + "m")

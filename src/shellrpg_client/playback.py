@@ -9,19 +9,25 @@ import time
 from pathlib import Path
 
 from .console import FORMATS, live_input
-from .gif import bundled, local_movie
+from .daylight import berlin_seconds, light_at, parse_time, preview_second
+from .gif import BUILTINS, bundled, local_movie
 from .prompt_hud import updatewulf_line
 from .theme import load_theme
 
 
 def add_arguments(parser):
-    parser.add_argument("--gif-test", nargs="?", const="harbor", metavar="DATEI",
-                        help="GIF ohne Anmeldung testen. Optional harbor, journey, grove, forge, rift oder lokaler Pfad.")
+    parser.add_argument("--gif-test", nargs="?", const="valley", metavar="DATEI",
+                        help="GIF ohne Anmeldung testen. Optional valley, harbor, journey, grove, forge, rift oder lokaler Pfad.")
     parser.add_argument("--gif-mode", choices=FORMATS, default=os.getenv("SHELLRPG_GIF_MODE", "auto"),
                         help="Terminalfarben, monochrome ASCII-Animation oder off.")
     parser.add_argument("--gif-rows", type=int, metavar="1..24", default=os.getenv("SHELLRPG_GIF_ROWS"),
                         help="Höhe der Spielszene. Mit kino lässt sie sich vergrößern.")
-    parser.add_argument("--seconds", type=float, default=8, help="Laufzeit des GIF-Tests in Sekunden (0.1 bis 300).")
+    clock = parser.add_mutually_exclusive_group()
+    clock.add_argument("--zeit", "--time", type=parse_time, metavar="HH:MM",
+                       help="Nur Vorschau. Berliner Uhrzeit für das Licht festlegen.")
+    clock.add_argument("--tageslauf", "--day-cycle", action="store_true",
+                       help="Nur Vorschau. Ein Tag in 24 Sekunden oder der gewählten Testdauer.")
+    parser.add_argument("--seconds", type=float, help="Laufzeit des GIF-Tests in Sekunden (0.1 bis 300).")
 
 
 def validate_options(parser, args):
@@ -29,6 +35,10 @@ def validate_options(parser, args):
         args.gif_rows = 18 if args.gif_test is not None else 1
     if args.gif_mode not in FORMATS or not 1 <= args.gif_rows <= 24:
         parser.error("Ungültiger GIF-Modus oder Zeilenzahl außerhalb 1..24.")
+    if (args.zeit is not None or args.tageslauf) and (args.gif_test not in BUILTINS or args.action):
+        parser.error("--zeit und --tageslauf gelten nur für die mitgelieferten GIF-Vorschauen.")
+    if args.seconds is None:
+        args.seconds = 24 if args.tageslauf else 8
     if not math.isfinite(args.seconds) or not .1 <= args.seconds <= 300:
         parser.error("--seconds muss zwischen 0.1 und 300 liegen.")
 
@@ -37,7 +47,7 @@ def demo(args, mode):
     start = time.monotonic()
     name = args.gif_test
     try:
-        if name in {"harbor", "journey", "grove", "forge", "rift"}:
+        if name in BUILTINS:
             movie = bundled(name)
         else:
             movie = local_movie(Path(name).expanduser())
@@ -48,8 +58,22 @@ def demo(args, mode):
     state = "Animation" if unique > 1 else "Standbild"
     detail = (f"GIF {movie.original[0]}x{movie.original[1]} | {len(movie.frames)} Frames | "
               f"{unique} verschieden | {movie.duration:.2f} s | {state}")
+    preview_clock = None
+    if args.tageslauf:
+        def preview_clock(elapsed):
+            return preview_second(elapsed / args.seconds)
+    elif args.zeit is not None:
+        def preview_clock(elapsed):
+            return args.zeit
+    heading = "Original"
+    if movie.lighting:
+        if preview_clock:
+            heading = "Vorschau " + ("Tageslauf" if args.tageslauf else light_at(args.zeit).label)
+        else:
+            heading = light_at(berlin_seconds()).label if mode == "off" else "Europe/Berlin"
     theme = load_theme()
-    print(f"{detail} | {mode} | shell-color {theme.accent} {theme.style}", flush=True)
+    print(detail)
+    print(f"{heading} | {mode} | shell-color {theme.accent} {theme.style}", flush=True)
     if mode == "off":
         print("Nur Prüfung. Für die Wiedergabe in einem interaktiven Terminal starten.")
         return 0
@@ -57,9 +81,11 @@ def demo(args, mode):
              "Vorher  Du hast die letzte Wegmarke erreicht.",
              "Jetzt   Die Szene läuft lokal. Enter oder Q beendet den Test."]
     label = f"{state} | {mode} | {len(movie.frames)} Frames"
-    view = lambda: ("Pangae", facts, movie, label)
+    def view():
+        return "Pangae", facts, movie, label
+
     rows = args.gif_rows
-    live_input(view, theme, mode, rows, timeout=args.seconds, preview=True)
+    live_input(view, theme, mode, rows, timeout=args.seconds, preview=True, preview_clock=preview_clock)
     print(f"Test beendet ({time.monotonic()-start:.1f} s).")
     return 0
 
@@ -83,7 +109,9 @@ def scene_key(status):
         return "grove"
     if any(s in media for s in ("quarry", "mine", "smith", "forge")):
         return "forge"
-    return "harbor"
+    if any(s in media for s in ("harbor", "harbour", "hafen", "coast", "kueste", "küste")):
+        return "harbor"
+    return "valley"
 
 
 class Display:
