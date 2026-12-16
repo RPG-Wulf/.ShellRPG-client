@@ -1,0 +1,3 @@
+[console_scripts]
+shellrpg = shellrpg_client.app:main
+shellrpg-client = shellrpg_client.app:main

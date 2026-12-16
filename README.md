@@ -8,7 +8,54 @@ Deutsch | [English](README.en.md)
 ║  /_/\\   A U F G E R O L L T E   S C H R I F T R O L L E         /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.8.0
+# ShellRPG-client · v0.9.0
+
+## GIF direkt testen
+
+Lade [shellrpg-client.pyz](portable/shellrpg-client.pyz) und bei Bedarf die
+[SHA-256-Prüfsumme](portable/SHA256SUMS) herunter. Öffne ein Terminal im
+Downloadordner. Python ab 3.11 genügt. Die Vorschau läuft lokal ohne Konto,
+Server, Zusatzmodule oder Profiländerungen.
+
+**Windows PowerShell**
+
+```powershell
+py -3 .\shellrpg-client.pyz --gif-test
+```
+
+**Linux und BSD**
+
+```sh
+python3 shellrpg-client.pyz --gif-test
+```
+
+**Installierter Client**
+
+```sh
+shellrpg-client --gif-test
+shellrpg-client --gif-test forge --seconds 15
+shellrpg-client spielen
+```
+
+- Der Hafen läuft acht Sekunden. Mit **Q** oder **Enter** endet die Vorschau früher.
+  Weitere Szenen sind `journey`, `grove`, `forge` und `rift`. Ein Pfad zu einem
+  eigenen GIF ist ebenfalls möglich. Bei einem Standbild siehst du die Diagnose.
+- Ersetze `--gif-test` durch `spielen` für den [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
+  Konto und Figur vorab im Browser anlegen. E-Mail und Passwort werden verdeckt
+  eingegeben. Der Client hält die Sitzung im Arbeitsspeicher. Ohne Unterbefehl
+  startet Classic mit der bisherigen Serverauswahl und lokalen Shell-Befehlen.
+- Über der Eingabe stehen Charakterwerte, die letzten zwei Meldungen und die
+  laufende Szene. `kino` wechselt zwischen schmalem Streifen und großem Bild.
+  `--gif-rows 1` bis `--gif-rows 24` bestimmt die Höhe. `shellrpg exit` beendet
+  beide Spielmodi. Im Atlas funktionieren auch `hilfe` und `ende`.
+- Die Ausgabe wählt selbst die Farbtiefe. Für alte Terminals gibt es
+  `--gif-mode ascii` und `--gif-mode off`. `NO_COLOR` erhält die Bewegung in
+  Schwarz-Weiß. Bei Umleitung prüft der Test nur die Datei.
+- [Shell-color](https://github.com/n-e-o-w-u-l-f/shell-colorWulf/tree/410e7740806363408ebffdf36d127d22817ec4b5)
+  liefert Farben und Promptstil. Die 267 Farbnamen sind unter der
+  [MIT-Lizenz](src/shellrpg_client/SHELL-COLOR-LICENSE.txt) enthalten.
+  [Kompatibilität und Testumfang](docs/capability-detection.md) ·
+  [Tastatur und Anzeige](docs/terminal-layout.md)
 
 ## 1. Beschreibung
 
@@ -32,20 +79,26 @@ Deutsch | [English](README.en.md)
 ## 2. Abhängigkeiten
 
 - Python 3.11 oder neuer
-- pip
+- pip für die Installation aus dem Quellcode, optional `pip install ".[interfaces]"` für die Netzwerkschnittstellen über psutil
 - laufender `ShellRPG-server` empfohlen
 - Truecolor/ANSI optional, mit Fallback auf einfachere Darstellung
 
 ## 3. Installation
 
-```bash
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1  # PowerShell
-# Alternativ in CMD: .venv\Scripts\activate.bat
-# Alternativ in Bash/Zsh: source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-shellrpg
+**PowerShell**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\shellrpg-client.exe --gif-test
+```
+
+**Linux / BSD**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/shellrpg-client --gif-test
 ```
 
 Der Client ist auch über `shellrpg-client` und `python -m shellrpg_client` erreichbar.
@@ -56,8 +109,7 @@ sofort mit Status 0 zurück. Zum Beenden einer laufenden Sitzung gib den
 Befehl in deren eigenem Terminalfenster ein.
 
 Der dedizierte Browserzugang läuft getrennt über `ShellRPG-www`.
-Der Terminal-Client behaelt seine lokalen Medienpfade fuer GIF-/ASCII-Vorschau;
-WWW-Bildpfade fuer Browseransichten laufen getrennt ueber den Web-/CDN-Pfad.
+Classic nutzt die fünf mitgelieferten GIFs passend zur Aktivität. Der Atlas liefert die persönliche Szene der gewählten Figur.
 
 Aktuelle Kanonvorbereitung:
 - kuenftige UI-Texte muessen Monster, Hive, Wildlife, Natur und Daemonen klar
@@ -91,18 +143,7 @@ Aktuelle Kanonvorbereitung:
 - der Drilldown zeigt Preferred-, Fallback- und Gemerged-Preview, Merge-
   Modus, Gewinnerseite sowie priorisierte Delta-Gruende direkt in der
   Terminalausgabe, statt nur die Kurzliste der Konflikte zu rendern
-- dieselbe Matrix-Gesundheit erscheint jetzt auch als kompakter `Mx:`-
-  Hinweis in der laufenden HUD-Zeile, ohne den Shell-Prompt oder den
-  eigentlichen Spiel-Snapshot zu verdrängen
-- der Terminal-Client konsumiert jetzt die Sekundenfelder des V076-
-  Public-Statusvertrags und zeigt echte Countdowns fuer Reise,
-  Goldzyklus, Combat-Reaktionsfenster und Idle-Drop, waehrend der Server
-  intern im `1s`-Tick und sichtbar im `5s`-Statuspuls bleibt
-- die laufende Shell-UI nutzt jetzt ein festes Live-HUD: ueber dem Prompt
-  stehen eine optionale Aktivitaetsanimation und fuenf farbige ANSI-/ASCII-
-  Statuszeilen fuer Activity, Charakter, HP/MP/Ressourcen, Weltzeit und
-  Kosmos/Matrix; diese Zeilen aktualisieren sich auch ohne neue Eingabe im
-  sichtbaren Statuspuls
+- Im Classic-Modus sind die ausführlichen Diagnosen weiter über die Matrixbefehle verfügbar. Die kompakte Anzeige bleibt beim Tippen aktiv.
 
 ## 4. Feedback & Contribution
 

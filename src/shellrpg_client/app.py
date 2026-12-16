@@ -1,4 +1,4 @@
-# ShellRPG Datei-Banner | Terminal-Client v0.8.0 | Deutsch kommentiert
+# ShellRPG Datei-Banner | Terminal-Client v0.9.0 | Deutsch kommentiert
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +23,8 @@ except Exception:  # pragma: no cover - optionale Komfortabhängigkeit
     psutil = None
 
 from shellrpg_client.api_client import ApiClient
+from shellrpg_client.console import terminal
+from shellrpg_client.playback import Display, add_arguments, demo, validate_options
 from shellrpg_client.discovery import discover
 from shellrpg_client.prompt_hud import GATE_ART, ansi_colors_enabled, updatewulf_line
 from shellrpg_client.terminal_layout import (
@@ -46,6 +49,7 @@ from shellrpg_client.ui import (
     render_quests,
 )
 
+_LIVE_COLORS = ContextVar("live_colors", default=True)
 STATUS_ROWS = 5
 ANIMATION_ROWS = 1
 HEADER_ROWS = ANIMATION_ROWS + STATUS_ROWS
@@ -146,11 +150,6 @@ def _read_character_input(session: ReservedRenderSession, lines: list[str], prom
     return raw
 
 
-# Aktiviert unter Windows nach Möglichkeit ANSI-Escapes für Cursorbewegung und Farben.
-def enable_ansi_support() -> None:
-    os.system("")
-
-
 # Liest ein lokales Charakterprofil für Intro und Rejoin aus einer JSON-Datei.
 def read_profile() -> dict[str, Any] | None:
     if not PROFILE_PATH.exists():
@@ -168,7 +167,7 @@ def write_profile(profile: dict[str, Any]) -> None:
 
 # Gibt einen Text optional mit ANSI-Farbe zurück, wenn die Konsole ANSI versteht.
 def color(text: str, code: str) -> str:
-    return f"{ANSI}{code}m{text}{ANSI}0m" if ansi_colors_enabled() else text
+    return f"{ANSI}{code}m{text}{ANSI}0m" if ansi_colors_enabled() and _LIVE_COLORS.get() else text
 
 
 # Ermittelt lokal sichtbare Netzwerkschnittstellen, WLAN-Hinweise und harmlose Pseudoprotokolle für den Fake-Boot.
@@ -1660,18 +1659,10 @@ def _activity_label(status: dict) -> str:
 
 
 def _activity_animation_line(status: dict, spinner_index: int, columns: int) -> str:
-    renderer = detect_media_renderer()
     spinner = SPINNERS[spinner_index % len(SPINNERS)]
     label = _activity_label(status)
     countdown = status_countdown(status)
-    media = str(status.get("media_terminal_file") or "").strip()
-    media_label = Path(media).name if media else ""
-    if renderer and media_label:
-        base = f"ANIM {renderer}::{media_label} {spinner} {label}"
-    elif renderer:
-        base = f"ANIM {renderer} {spinner} {label}"
-    else:
-        base = f"ANIM ASCII {spinner} {label}"
+    base = f"ANIM ASCII {spinner} {label}"
     if countdown:
         base = f"{base} | {countdown}"
     return fit_plain_terminal_line(color(base, "38;5;147"), columns)
@@ -1803,7 +1794,10 @@ def start_live_status_pulse(
                 now = time.monotonic()
                 if now >= next_server_refresh:
                     try:
-                        context.snapshot = api.state()
+                        fresh = api.state()
+                        if stop_event.is_set():
+                            return
+                        context.snapshot = fresh
                         refresh_matrix_health(api, context)
                     except Exception:
                         pass
@@ -1814,37 +1808,8 @@ def start_live_status_pulse(
     return stop_event, thread
 
 
-# Erkennt optionale Terminal-Bildrenderer und gibt deren Namen zurück.
-def detect_media_renderer() -> str | None:
-    for tool in ["chafa", "viu"]:
-        if shutil.which(tool):
-            return tool
-    return None
-
-
-# Rendert eine Bilddatei nur dann im Terminal, wenn ein passendes Tool installiert ist; sonst bleibt die Ausgabe verborgen.
-def maybe_render_media(renderer: str | None, media_file: str) -> str:
-    if not renderer or not media_file:
-        return ""
-    path = Path(media_file)
-    if not path.is_file() and not path.is_absolute() and ".." not in path.parts:
-        path = Path(__file__).resolve().parents[2] / path
-    if not path.is_file():
-        return ""
-    try:
-        if renderer == "chafa":
-            result = subprocess.run([renderer, str(path), "--size=36x10"], capture_output=True, text=True, timeout=4)
-            return result.stdout.strip()
-        if renderer == "viu":
-            result = subprocess.run([renderer, "-w", "36", str(path)], capture_output=True, text=True, timeout=4)
-            return result.stdout.strip()
-    except Exception:
-        return ""
-    return ""
-
-
 # Zeigt nach einem Kommando nur die relevanten Detailblöcke an, statt jedes Mal den gesamten Snapshot zu scrollen.
-def print_command_feedback(snapshot: dict, command: str, renderer: str | None) -> None:
+def print_command_feedback(snapshot: dict, command: str) -> None:
     low = command.lower().strip()
     print(snapshot.get("message", ""))
     if snapshot.get("control_conflict"):
@@ -1868,34 +1833,46 @@ def print_command_feedback(snapshot: dict, command: str, renderer: str | None) -
     elif low.startswith(("attack", "guard", "dodge", "cast", "summon", "hunt")):
         print(render_combat(snapshot.get("combat", [])))
         print(render_buffs(snapshot.get("buffs", [])))
-    media_preview = maybe_render_media(renderer, snapshot.get("status", {}).get("media_terminal_file", ""))
-    if media_preview:
-        print(media_preview)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=f"ShellRPG terminal Phase {RELEASE_VERSION} client")
-    parser.add_argument("action", nargs="?", choices=("exit",), help="Kehrt ohne Serververbindung zur Betriebssystem-Shell zurück.")
+    parser.add_argument("action", nargs="?", choices=("exit", "spielen", "play"), help="spielen öffnet den öffentlichen Atlas. exit beendet den Client.")
     parser.add_argument("--server", help="Basis-URL des ShellRPG-Servers. Standard: bekannte Hosts prüfen.")
     parser.add_argument("--discover", action="store_true", help="Gibt die URL des ersten verfügbaren ShellRPG-Servers aus.")
     parser.add_argument("--command", help="Führt genau ein Spielkommando aus und beendet sich dann.")
     parser.add_argument("--skip-intro", action="store_true", help="Überspringt Intro und Fake-Boot, nützlich für Tests.")
     parser.add_argument("--new-character", action="store_true", help="Erzwingt die Charaktererstellung auch dann, wenn bereits ein Profil existiert.")
     parser.add_argument("--ascii", action="store_true", help="Zeigt das Graufurter Tor in ASCII.")
+    parser.add_argument("--version", action="version", version=f"ShellRPG-client {RELEASE_VERSION}")
+    add_arguments(parser)
     args = parser.parse_args(argv)
+    validate_options(parser, args)
     if args.action == "exit" or _normalized_exit_command(args.command or "") in EXIT_COMMANDS:
         return 0
     try:
-        return _run_client(args)
-    except _ClientExit:
+        with terminal(args.gif_mode) as mode:
+            if args.gif_test is not None:
+                return demo(args, mode)
+            if args.action in ("spielen", "play"):
+                if args.server or args.command:
+                    parser.error("spielen nutzt ausschließlich den öffentlichen Atlas und interaktive Eingabe.")
+                from .atlas import play
+                return play(mode, args.gif_rows)
+            token = _LIVE_COLORS.set(mode not in ("ascii", "off"))
+            try:
+                return _run_client(args, mode)
+            finally:
+                _LIVE_COLORS.reset(token)
+    except (KeyboardInterrupt, EOFError, _ClientExit):
         print("Sitzung beendet.")
         return 0
 
 
 # Führt den Hauptloop des Clients aus und verbindet Shell-Kommandos, Spielkommandos, Intro und Charaktererstellung.
-def _run_client(args: argparse.Namespace) -> int:
-    enable_ansi_support()
-    tty = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+def _run_client(args: argparse.Namespace, mode: str) -> int:
+    tty = mode != "off"
+    display = Display(mode, args.gif_rows)
     renderer = ReservedTerminalRenderer(use_cursor=tty)
     if args.ascii:
         print("\n".join(GATE_ART))
@@ -2001,11 +1978,11 @@ def _run_client(args: argparse.Namespace) -> int:
         if is_game_command(args.command) and not is_observer_safe_game_command(context.snapshot, args.command) and guard_observer_write(context.snapshot, args.command):
             return 0
         snapshot = api.post_command(args.command)
-        print_command_feedback(snapshot, args.command, detect_media_renderer())
+        print_command_feedback(snapshot, args.command)
         return 0
 
     cwd = current_cwd
-    media_renderer = detect_media_renderer()
+    print("Mit kino wechselst du zwischen der GIF-Zeile und dem großen Bild.")
     print(color("Spiel- und Shell-Befehle teilen sich den Prompt. Mit 'shellrpg exit' beendest du diese Sitzung.", "90"))
     while True:
         with context.render_lock:
@@ -2013,14 +1990,16 @@ def _run_client(args: argparse.Namespace) -> int:
                 refresh_live_context(api, context)
             except Exception:
                 pass
-            render_live_prompt(renderer, context, cwd)
         stop_pulse, pulse_thread = start_live_status_pulse(api, context)
         try:
-            raw = input("").strip()
+            raw = display.classic(lambda: context.snapshot, cwd)
         finally:
             stop_pulse.set()
             if pulse_thread is not None:
                 pulse_thread.join(timeout=1.2)
+        if raw.casefold() in {"kino", "!kino"}:
+            display.toggle()
+            continue
         if _normalized_exit_command(raw) in EXIT_COMMANDS:
             raise _ClientExit
         if not raw:
@@ -2058,7 +2037,7 @@ def _run_client(args: argparse.Namespace) -> int:
             snapshot = api.post_command(raw)
             context.snapshot = snapshot
             context.spinner_index = (context.spinner_index + 1) % len(SPINNERS)
-            print_command_feedback(snapshot, raw, media_renderer)
+            print_command_feedback(snapshot, raw)
             continue
         cwd, shell_output = run_shell_command(raw, cwd, capture_output=False)
         if shell_output:

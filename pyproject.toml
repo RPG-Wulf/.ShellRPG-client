@@ -4,22 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shellrpg-client"
-version = "0.8.0"
+version = "0.9.0"
 description = "Public shell-native Phase G client for ShellRPG."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["psutil>=5.9"]
+dependencies = []
 
 [project.scripts]
 shellrpg = "shellrpg_client.app:main"
 shellrpg-client = "shellrpg_client.app:main"
 
 [project.optional-dependencies]
+interfaces = ["psutil>=5.9"]
 test = ["pytest>=9,<10"]
 dev = ["pytest>=9,<10"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+shellrpg_client = ["scenes/*.gif", "colors.json", "SHELL-COLOR-LICENSE.txt"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

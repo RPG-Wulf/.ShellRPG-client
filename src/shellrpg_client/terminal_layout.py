@@ -127,7 +127,7 @@ class ReservedTerminalRenderer:
 
     # Reserviert Leerzeilen zwischen Verlauf und Prompt, damit die UI ausschliesslich dort gerendert wird.
     def reserve(self, rows: int) -> None:
-        if rows <= 0:
+        if rows <= 0 or not self.use_cursor:
             return
         self.stream.write("\n" * rows)
         self.stream.flush()
@@ -135,6 +135,10 @@ class ReservedTerminalRenderer:
     # Rendert einen Block ueber dem zuletzt reservierten Anker und kehrt danach zur Eingabezeile zurueck.
     def draw_above_anchor(self, lines: list[str], rows: int) -> None:
         if rows <= 0:
+            return
+        if not self.use_cursor:
+            self.stream.write("\n".join(strip_ansi(line) for line in lines if line) + "\n")
+            self.stream.flush()
             return
         self.stream.write("\x1b[s")
         self.stream.write(f"{ANSI}{rows}A")
@@ -153,6 +157,8 @@ class ReservedTerminalRenderer:
 
     # Stellt nach einem Wizard-Schritt den Prompt-Anker wieder her, ohne den Verlauf zu verschieben.
     def reanchor_prompt_line(self) -> None:
+        if not self.use_cursor:
+            return
         self.stream.write(f"{ANSI}1A\r")
         self.stream.flush()
 

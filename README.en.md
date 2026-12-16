@@ -8,7 +8,54 @@
 ║  /_/\\   U N R O L L E D   S C R O L L                            /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.8.0
+# ShellRPG-client · v0.9.0
+
+## Try animated GIFs
+
+Download [shellrpg-client.pyz](portable/shellrpg-client.pyz) and optionally its
+[SHA-256 checksum](portable/SHA256SUMS). Open a terminal in the download folder.
+The offline preview needs Python 3.11 or later. It runs without a server,
+account, additional modules or changes to your shell profile.
+
+**Windows PowerShell**
+
+```powershell
+py -3 .\shellrpg-client.pyz --gif-test
+```
+
+**Linux and BSD**
+
+```sh
+python3 shellrpg-client.pyz --gif-test
+```
+
+**Installed client**
+
+```sh
+shellrpg-client --gif-test
+shellrpg-client --gif-test forge --seconds 15
+shellrpg-client play
+```
+
+- The harbor plays for eight seconds. **Q** and **Enter** stop it early.
+  Try `journey`, `grove`, `forge`, `rift` or the path to your own GIF.
+  The preview reports the frame count and identifies still images.
+- Replace `--gif-test` with `play` to connect to the [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
+  Create an account and a character in the browser first. Both email and
+  password are hidden during login. The session stays in memory. Running
+  without a subcommand opens Classic with server selection and local shell commands.
+- Character stats, the two latest messages and an animated scene appear above
+  the input line. Type `kino` to switch between the strip and a large view.
+  Use `--gif-rows 1` through `--gif-rows 24` to set the initial height.
+  `shellrpg exit` closes either session. Atlas also accepts `hilfe` and `ende`.
+- Color depth is automatic. Try `--gif-mode ascii` or `--gif-mode off` for older
+  terminals. `NO_COLOR` keeps motion in monochrome. A redirected preview only
+  checks the file.
+- The client reads colors and prompt styles from
+  [Shell-color](https://github.com/n-e-o-w-u-l-f/shell-colorWulf/tree/410e7740806363408ebffdf36d127d22817ec4b5).
+  The 267 color names are included under the [MIT license](src/shellrpg_client/SHELL-COLOR-LICENSE.txt).
+  [Compatibility and tests](docs/capability-detection.md) ·
+  [Keyboard and display](docs/terminal-layout.md)
 
 ## 1. Description
 
@@ -31,20 +78,26 @@
 ## 2. Dependencies
 
 - Python 3.11 or newer
-- pip
+- pip for installation from source, optional `pip install ".[interfaces]"` for network interface enumeration via psutil
 - a running `ShellRPG-server` is recommended
 - Truecolor/ANSI optional with simpler fallback rendering
 
 ## 3. Installation
 
-```bash
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1  # PowerShell
-# Alternativ in CMD: .venv\Scripts\activate.bat
-# Alternativ in Bash/Zsh: source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-shellrpg
+**PowerShell**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\shellrpg-client.exe --gif-test
+```
+
+**Linux / BSD**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/shellrpg-client --gif-test
 ```
 
 You can also launch the client with `shellrpg-client` or `python -m shellrpg_client`.
@@ -55,8 +108,7 @@ without contacting a server. To close a running session, enter the
 command in that session's own terminal window.
 
 The dedicated browser surface is provided separately by `ShellRPG-www`.
-The terminal client keeps its own local media previews; WWW image delivery is
-handled separately through the web/CDN path.
+Classic selects a bundled GIF for the current activity. Atlas serves the selected character’s own scene.
 
 Current canon preparation:
 - future UI text must distinguish monster, hive, wildlife, nature, and demons
@@ -86,17 +138,7 @@ Current canon preparation:
 - the drilldown shows preferred, fallback, and merged previews, merge
   mode, winner side, and prioritized delta reasons directly inside the
   terminal output instead of only rendering the short conflict list
-- the same matrix health is now also surfaced as a compact `Mx:` hint in
-  the live HUD line without displacing the shell prompt or the actual game
-  snapshot
-- the terminal client now consumes the second-based V076 public status
-  fields and renders real countdowns for travel, gold cycles, combat
-  reaction windows, and idle drops while the server keeps its internal `1s`
-  tick and visible `5s` status pulse
-- the live shell UI now uses a fixed HUD: above the prompt it reserves an
-  optional activity animation plus five colored ANSI/ASCII status rows for
-  activity, character, HP/MP/resources, world time, and cosmos/matrix; those
-  rows refresh during idle input waits on the visible status pulse
+- In Classic, the matrix commands provide detailed diagnostics. The compact display stays active as you type.
 
 ## 4. Feedback & Contribution
 
