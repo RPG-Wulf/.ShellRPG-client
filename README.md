@@ -8,7 +8,7 @@ Deutsch | [English](README.en.md)
 ║  /_/\\   A U F G E R O L L T E   S C H R I F T R O L L E         /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.10.0
+# ShellRPG-client · v0.10.1
 
 ## GIF direkt testen
 
@@ -41,7 +41,8 @@ shellrpg-client spielen
 - Die Vorschau des Tals läuft acht Sekunden. Mit **Q** oder **Enter** endet die Vorschau früher.
   Weitere Szenen sind `harbor`, `journey`, `grove`, `forge` und `rift`. Ein Pfad zu einem
   eigenen GIF ist ebenfalls möglich. Bei einem Standbild siehst du die Diagnose.
-- Ersetze `--gif-test` durch `spielen` für den [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
+- Ersetze `--gif-test` durch `spielen` für den [Atlas](https://shellrpg.spinnenhain.org/).
+  Die Seite wählt deine Sprache. Falls dein Konto noch keine Figur hat, erstelle sie dort und starte `spielen` erneut. Das Terminal meldet dich direkt unter `/api/accounts/login` an.
   Konto und Figur vorab im Browser anlegen. E-Mail und Passwort werden verdeckt
   eingegeben. Der Client hält die Sitzung im Arbeitsspeicher. Ohne Unterbefehl
   startet Classic mit der bisherigen Serverauswahl und lokalen Shell-Befehlen.

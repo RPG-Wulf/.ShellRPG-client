@@ -18,7 +18,7 @@ from .playback import Display
 from .theme import safe
 from .version import VERSION
 
-BASE = "https://shellrpg.spinnenhain.org/idleQuest"
+BASE = "https://shellrpg.spinnenhain.org"
 ERRORS = (OSError, ValueError, HTTPException, KeyError, TypeError)
 
 

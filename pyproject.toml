@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shellrpg-client"
-version = "0.10.0"
+version = "0.10.1"
 description = "Public shell-native Phase G client for ShellRPG."
 readme = "README.md"
 requires-python = ">=3.11"

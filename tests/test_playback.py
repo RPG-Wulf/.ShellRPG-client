@@ -215,6 +215,29 @@ def test_scene_conflict_reloads_once_and_new_snapshot_discards_old_result():
     assert atlas.scene_id(scene.profile) == "fourth" and scene.clip is None
 
 
+def test_new_account_uses_regional_homepage_and_direct_api(monkeypatch, capsys):
+    client = atlas.Atlas()
+    calls = []
+
+    def send(request, timeout):
+        calls.append((request.get_method(), request.full_url))
+        return io.BytesIO(json.dumps({"ok": True, "session": "local-session",
+                                    "account": {"characters": []}}).encode())
+
+    monkeypatch.setattr(atlas.getpass, "getpass", lambda prompt: "local-input")
+    monkeypatch.setattr(client.http, "open", send)
+    assert client.login() is False
+    client.logout()
+    assert calls == [
+        ("POST", "https://shellrpg.spinnenhain.org/api/accounts/login"),
+        ("POST", "https://shellrpg.spinnenhain.org/api/accounts/logout"),
+    ]
+    text = capsys.readouterr().out
+    assert "Lege zuerst unter https://shellrpg.spinnenhain.org/ eine Figur an." in text
+    assert "/idleQuest" not in text and "local-session" not in text and "local-input" not in text
+    assert client.token == ""
+
+
 def test_account_requests_never_redirect_and_logout_forgets_session(monkeypatch):
     client = atlas.Atlas()
     client.token = "ephemeral"

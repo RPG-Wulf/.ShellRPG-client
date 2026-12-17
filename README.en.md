@@ -8,7 +8,7 @@
 ║  /_/\\   U N R O L L E D   S C R O L L                            /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.10.0
+# ShellRPG-client · v0.10.1
 
 ## Try animated GIFs
 
@@ -41,7 +41,8 @@ shellrpg-client play
 - The valley preview plays for eight seconds. **Q** and **Enter** stop it early.
   Try `harbor`, `journey`, `grove`, `forge`, `rift` or the path to your own GIF.
   The preview reports the frame count and identifies still images.
-- Replace `--gif-test` with `play` to connect to the [Atlas](https://shellrpg.spinnenhain.org/idleQuest/).
+- Replace `--gif-test` with `play` to connect to the [Atlas](https://shellrpg.spinnenhain.org/).
+  The site selects your language. If your account has no characters, create one there and run `play` again. The terminal signs in directly at `/api/accounts/login`.
   Create an account and a character in the browser first. Both email and
   password are hidden during login. The session stays in memory. Running
   without a subcommand opens Classic with server selection and local shell commands.
