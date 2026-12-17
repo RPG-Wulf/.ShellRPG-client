@@ -65,6 +65,27 @@ Run `shellrpg-pangae` for the separate game view. Enter `erkunden`, `hilfe` or
 The combined client also supports `shellrpg-client native` and
 `shellrpg-client pangae`.
 
+## Check both clients offline
+
+From a source checkout, [the test tool](tools/check_terminal.py) compares both
+downloads with `portable/SHA256SUMS`. It saves a synthetic session in a temporary
+directory and reads it back in a second process. No game account or shell
+profile changes are needed.
+
+```sh
+python3 -IB tools/check_terminal.py --shell sh --shell bash
+```
+
+```powershell
+py -3 -IB .\tools\check_terminal.py
+```
+
+On Linux and BSD, repeat `--shell` for each installed shell you want to test.
+The default is `sh`. In Windows PowerShell, watch both previews. Only Pangae
+should display the game prompt. The tool compares console modes before and
+after each run. Use `--session-only` to skip the previews.
+[Coverage and limitations](docs/capability-detection.md).
+
 ## Try animated GIFs
 
 Download [shellrpg-client.pyz](portable/shellrpg-client.pyz) and optionally its

@@ -65,6 +65,27 @@ Beide Varianten verstehen `--gif-test` für die lokale Vorschau und
 `--gif-mode off` für reinen Text. Der kombinierte Client bietet dieselben
 Einstiege mit `shellrpg-client native` und `shellrpg-client pangae`.
 
+## Beide Clients offline prüfen
+
+Im Quellverzeichnis prüft [das Testprogramm](tools/check_terminal.py) beide
+Downloads gegen `portable/SHA256SUMS`. Es speichert eine erfundene Sitzung
+in einem temporären Verzeichnis und liest sie in einem zweiten Prozess.
+Die Prüfung benötigt kein Spielkonto und ändert deine Shell-Profile nicht.
+
+```sh
+python3 -IB tools/check_terminal.py --shell sh --shell bash
+```
+
+```powershell
+py -3 -IB .\tools\check_terminal.py
+```
+
+Unter Linux und BSD kannst du `--shell` für jede installierte Shell angeben.
+Ohne Angabe prüft das Programm `sh`. In Windows PowerShell siehst du beide
+Vorschauen. Nur Pangae zeigt den Spielprompt. Die Konsoleneinstellungen
+werden vor und nach jedem Lauf verglichen. Mit `--session-only` entfallen
+die Vorschauen. [Geprüfte Systeme und Grenzen](docs/capability-detection.md).
+
 ## GIF direkt testen
 
 Lade [shellrpg-client.pyz](portable/shellrpg-client.pyz) und bei Bedarf die

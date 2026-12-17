@@ -49,18 +49,50 @@ UTF-8-BOM. Unterstützt sind unter anderem `Color`, `TextColor`, `NumberColor`,
 ersetzt Systemangaben. IP-Varianten verwenden die Grundform ohne IP-Abfrage.
 Es werden keine Vorlagen ausgeführt und keine Shellprofile geändert.
 
-## Geprüfter Umfang
+## Geprüfter Umfang für Native und Pangae 0.11.0
 
-- Linux mit Bash, sh, zsh, dash, ash, fish, tcsh und PowerShell 7. Originale
-  Shell-color-Profile in isolierten Bash- und PowerShell-Sitzungen.
-- NetBSD 11 mit sh, ksh, csh und Bash. Nach dem Wechsel in den normalen
-  Eingabemodus auch die nächste Zeile lesen und dann alle Terminalattribute
-  vergleichen. So wird das vorübergehende [PENDIN](https://man.netbsd.org/termios.4)
-  berücksichtigt.
-- Windows verwendet [VT-Ausgabe](https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences)
-  und [msvcrt](https://docs.python.org/3/library/msvcrt.html). Konsolenmodus,
-  Sondertasten und Profile wurden mit automatisierten Tests geprüft. Native
-  Durchläufe unter Windows, FreeBSD, OpenBSD und DragonFly BSD stehen aus.
+| System | Shells | Art der Prüfung |
+| --- | --- | --- |
+| Linux | Bash, sh, Zsh, Dash, BusyBox ash, Fish, tcsh, PowerShell 7 | Echte Shells auf Linux. Zusätzlich beide originalen Shell-Color-Profile in isolierten Bash- und PowerShell-Sitzungen. |
+| Windows 11 | Windows PowerShell 5.1 | Windows-Konsole über OpenSSH mit Python 3.14.7 und Shell-Color. Beide RGB-Vorschauen, Q, Enter, Prompt, Alias und Verzeichnis geprüft. |
+| NetBSD 11.0 | sh, ksh, csh, Bash | NetBSD-Rechner mit Python 3.14.7 |
+| FreeBSD 14.5 | sh, csh, Bash, Dash, Zsh, ksh93, mksh, Fish | Virtuelle Maschine mit Python 3.11.18 |
+| OpenBSD 8.0 | sh, csh, ksh, Bash, Dash, Zsh, ksh93, Fish | Virtuelle Maschine mit Python 3.14.7 |
+| DragonFly BSD 6.4.2 | sh, csh, Bash, Dash, Zsh, ksh93, mksh, Fish | Virtuelle Maschine mit Python 3.11.17 |
+
+Für jeden Eintrag wurden beide portablen Clients gestartet. Native ließ den
+Spielprompt weg. Bei Pangae erschien er. Die virtuellen Systeme hatten keine
+Netzwerkkarte. Sie prüften die lokale Darstellung und die Sitzungsdatei.
+Unter Windows erreichten beide Programme zusätzlich den öffentlichen
+Atlas-Status. Für Spielzüge und die PowerShell-Pipeline diente eine
+Testfigur mit simulierten Antworten. Die Windows-Sitzung wurde über zwei
+Prozesse mit DPAPI geprüft. Das persönliche Desktopprofil blieb unverändert.
+
+Unter BSD erst nach Rückkehr in den normalen Eingabemodus eine weitere Zeile
+lesen und dann die Terminalattribute vergleichen. Das berücksichtigt unter
+anderem das vorübergehende [PENDIN](https://man.netbsd.org/termios.4).
+Windows nutzt [VT-Ausgabe](https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences)
+und [msvcrt](https://docs.python.org/3/library/msvcrt.html).
+
+## Offlineprüfung
+
+Starte im Quellverzeichnis `python3 -IB tools/check_terminal.py` oder unter
+Windows `py -3 -IB .\tools\check_terminal.py`. Das Programm prüft zunächst
+beide Archive gegen die mitgelieferten Prüfsummen. Eine temporäre Native-Sitzung
+prüft Speicherung, erneutes Lesen, Schutz vor gleichzeitigem Überschreiben und
+Abmeldung. Das Spielkonto bleibt unberührt. Für diese Prüfungen ohne Darstellung
+genügt `--session-only`.
+
+- Unter Linux und BSD startet die Vorschau in einem eigenen Pseudoterminal.
+  Mit `--shell sh --shell bash` lassen sich mehrere installierte Shells
+  auswählen. Standard ist `sh`. Die Prüfung verlangt eine echte Änderung
+  derselben Bildzeile, den richtigen Prompt, den voreingestellten Farbwert
+  und die unveränderte Eingabe nach der Vorschau.
+- Unter Windows vergleicht das Programm die Konsolenmodi automatisch. Prüfe
+  die beiden Vorschauen im interaktiven Fenster zusätzlich mit eigenen Augen.
+  Eine umgeleitete Ausgabe eignet sich dafür nicht.
+- Für separate VM-Tests möglichst vom unveränderten Herstellerabbild starten.
+  Programme und Testdaten auf einem zweiten Medium bereitstellen.
 
 ## Reproduktion
 

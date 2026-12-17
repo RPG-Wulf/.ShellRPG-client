@@ -46,5 +46,6 @@ tests/test_phase_e.py
 tests/test_playback.py
 tests/test_session_exit.py
 tests/test_terminal_layout.py
+tests/test_terminal_smoke.py
 tests/test_v076.py
 tests/test_vertical_slice.py
