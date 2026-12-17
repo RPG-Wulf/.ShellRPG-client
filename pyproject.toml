@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shellrpg-client"
-version = "0.10.1"
+version = "0.11.0"
 description = "Public shell-native Phase G client for ShellRPG."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +13,9 @@ dependencies = []
 [project.scripts]
 shellrpg = "shellrpg_client.app:main"
 shellrpg-client = "shellrpg_client.app:main"
+shellrpg-pangae = "shellrpg_client.editions:pangae"
+shellrpg-native = "shellrpg_client.editions:native"
+rpg = "shellrpg_client.editions:native"
 
 [project.optional-dependencies]
 interfaces = ["psutil>=5.9"]

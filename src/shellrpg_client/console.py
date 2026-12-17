@@ -291,7 +291,7 @@ def live_input(view, theme, mode, rows, *, history=(), cwd=None, timeout=None, p
                 lines.extend(picture)
                 if len(lines) < max_lines and len(picture) != 1:
                     lines.append(theme.paint(fit_text_width(safe(label), width), mode))
-                prompt = theme.prompt(name, cwd, size.columns, mode)
+                prompt = "" if name is None else theme.prompt(name, cwd, size.columns, mode)
                 screen.draw(lines, prompt, editor, size)
                 wait = min(.25, max(.005, delay))
                 if until is not None:

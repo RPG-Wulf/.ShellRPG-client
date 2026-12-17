@@ -11,7 +11,9 @@ src/shellrpg_client/colors.json
 src/shellrpg_client/console.py
 src/shellrpg_client/daylight.py
 src/shellrpg_client/discovery.py
+src/shellrpg_client/editions.py
 src/shellrpg_client/gif.py
+src/shellrpg_client/native_session.py
 src/shellrpg_client/playback.py
 src/shellrpg_client/prompt_hud.py
 src/shellrpg_client/terminal_layout.py
@@ -37,6 +39,7 @@ src/shellrpg_client/session/view_models.py
 src/shellrpg_client/statusline/model.py
 src/shellrpg_client/statusline/spinner.py
 tests/test_daylight.py
+tests/test_editions.py
 tests/test_entrypoint.py
 tests/test_foundations.py
 tests/test_phase_e.py

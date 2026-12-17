@@ -1,4 +1,4 @@
-# ShellRPG Datei-Banner | Terminal-Client v0.9.0 | Deutsch kommentiert
+# ShellRPG Datei-Banner | Terminal-Client | Deutsch kommentiert
 from __future__ import annotations
 
 import argparse
@@ -1836,7 +1836,13 @@ def print_command_feedback(snapshot: dict, command: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=f"ShellRPG terminal Phase {RELEASE_VERSION} client")
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("native", "pangae"):
+        from . import editions
+        launch = editions.native if argv[0] == "native" else editions.pangae
+        return launch(argv[1:])
+    parser = argparse.ArgumentParser(description=f"ShellRPG terminal {RELEASE_VERSION} client",
+                                     epilog="shellrpg-client pangae | shellrpg-client native [Spielzug]")
     parser.add_argument("action", nargs="?", choices=("exit", "spielen", "play"), help="spielen öffnet den öffentlichen Atlas. exit beendet den Client.")
     parser.add_argument("--server", help="Basis-URL des ShellRPG-Servers. Standard: bekannte Hosts prüfen.")
     parser.add_argument("--discover", action="store_true", help="Gibt die URL des ersten verfügbaren ShellRPG-Servers aus.")

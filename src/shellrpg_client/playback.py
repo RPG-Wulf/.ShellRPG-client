@@ -43,7 +43,7 @@ def validate_options(parser, args):
         parser.error("--seconds muss zwischen 0.1 und 300 liegen.")
 
 
-def demo(args, mode):
+def demo(args, mode, *, prompt="Pangae"):
     start = time.monotonic()
     name = args.gif_test
     try:
@@ -82,7 +82,7 @@ def demo(args, mode):
              "Jetzt   Die Szene läuft lokal. Enter oder Q beendet den Test."]
     label = f"{state} | {mode} | {len(movie.frames)} Frames"
     def view():
-        return "Pangae", facts, movie, label
+        return prompt, facts, movie, label
 
     rows = args.gif_rows
     live_input(view, theme, mode, rows, timeout=args.seconds, preview=True, preview_clock=preview_clock)

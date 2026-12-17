@@ -188,7 +188,7 @@ class LiveScene:
         self.worker.join(timeout=1)
 
 
-def play(mode, rows):
+def play(mode, rows, *, prompt=None):
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         print("Anmeldung benötigt ein interaktives Terminal.", file=sys.stderr)
         return 2
@@ -199,8 +199,15 @@ def play(mode, rows):
             return 1
         print("kino · Bildgröße wechseln     hilfe · Befehle     ende · abmelden")
         with LiveScene(client, display, client.state()) as live:
+            def view():
+                name, facts, clip, label = live.view()
+                if prompt:
+                    facts[0] = safe(name) + " · " + facts[0]
+                    name = prompt
+                return name, facts, clip, label
+
             while True:
-                text = display.read(live.view)
+                text = display.read(view)
                 local = text.casefold().lstrip("!")
                 if local in {"ende", "exit", "quit", "shellrpg exit"}:
                     return 0

@@ -1,3 +1,6 @@
 [console_scripts]
+rpg = shellrpg_client.editions:native
 shellrpg = shellrpg_client.app:main
 shellrpg-client = shellrpg_client.app:main
+shellrpg-native = shellrpg_client.editions:native
+shellrpg-pangae = shellrpg_client.editions:pangae

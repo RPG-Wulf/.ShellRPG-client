@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: shellrpg-client
-Version: 0.10.1
+Version: 0.11.0
 Summary: Public shell-native Phase G client for ShellRPG.
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
@@ -21,7 +21,62 @@ Deutsch | [English](README.en.md)
 ║  /_/\\   A U F G E R O L L T E   S C H R I F T R O L L E         /\_\     ║
 ║  \_\/____________________________________________________________\/_/     ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-# ShellRPG-client · v0.10.1
+# ShellRPG-client · v0.11.0
+
+## Mit der eigenen Shell oder mit Spielprompt spielen
+
+Lege Konto und Figur im [Atlas](https://shellrpg.spinnenhain.org/) an. Beide
+Dateien laufen unter Linux, BSD und Windows mit Python ab 3.11. Sie lesen
+Shell-Color und lassen Shell-Profil, Prompt, Aliase und Tastenbelegung in Ruhe.
+Die [Prüfsummen](portable/SHA256SUMS) gelten auf allen drei Plattformen.
+
+| Client | Eingabe | Animation |
+| --- | --- | --- |
+| [Native](portable/shellrpg-native-0.11.0.pyz) | Ein Spielzug pro Aufruf am gewohnten Prompt. | `rpg kino` zeigt deine Szene für acht Sekunden. |
+| [Pangae](portable/shellrpg-pangae-0.11.0.pyz) | Eigener Spielprompt mit `Pangae`. Alle Eingaben bleiben im Spiel. | Fortlaufende Szene mit Status und zwei Logzeilen. `kino` wechselt die Größe. |
+
+**Ohne Installation unter Linux und BSD**
+
+```sh
+python3 shellrpg-native-0.11.0.pyz login
+python3 shellrpg-native-0.11.0.pyz erkunden
+python3 shellrpg-native-0.11.0.pyz logout
+python3 shellrpg-pangae-0.11.0.pyz
+```
+
+**Ohne Installation unter Windows PowerShell**
+
+```powershell
+py -3 .\shellrpg-native-0.11.0.pyz login
+py -3 .\shellrpg-native-0.11.0.pyz status
+py -3 .\shellrpg-native-0.11.0.pyz logout
+py -3 .\shellrpg-pangae-0.11.0.pyz
+```
+
+**Nach der Installation** ist `rpg` die Kurzform von `shellrpg-native`.
+
+```sh
+rpg login
+pwd
+rpg erkunden
+rpg kino
+rpg status
+rpg logout
+```
+
+Die Shell führt `pwd`, `cd`, Pipes und eigene Befehle wie gewohnt aus. Nur
+Aufrufe mit `rpg` oder `shellrpg-native` gehen ans Spiel. Schreibe bei Freitext
+oder Sonderzeichen zuerst `rpg eingabe` und dann die Spielzeile. So erhält die
+Shell diese Zeile weder zur Auswertung noch für die Befehlshistorie. Gib
+Anmeldedaten nur in den verdeckten Abfragen ein. Native merkt sich Figur und
+Sitzung für weitere Aufrufe desselben Betriebssystembenutzers. Beende sie mit
+`rpg logout`, auch vor dem Schließen des Fensters. [Details zur Sitzung](docs/terminal-layout.md).
+
+Starte die separate Spielansicht mit `shellrpg-pangae`. Gib dort direkt
+`erkunden`, `hilfe` oder `ende` ein. Die Sitzung bleibt im Arbeitsspeicher.
+Beide Varianten verstehen `--gif-test` für die lokale Vorschau und
+`--gif-mode off` für reinen Text. Der kombinierte Client bietet dieselben
+Einstiege mit `shellrpg-client native` und `shellrpg-client pangae`.
 
 ## GIF direkt testen
 
@@ -57,7 +112,7 @@ shellrpg-client spielen
 - Ersetze `--gif-test` durch `spielen` für den [Atlas](https://shellrpg.spinnenhain.org/).
   Die Seite wählt deine Sprache. Falls dein Konto noch keine Figur hat, erstelle sie dort und starte `spielen` erneut. Das Terminal meldet dich direkt unter `/api/accounts/login` an.
   Konto und Figur vorab im Browser anlegen. E-Mail und Passwort werden verdeckt
-  eingegeben. Der Client hält die Sitzung im Arbeitsspeicher. Ohne Unterbefehl
+  eingegeben. Bei `spielen` bleibt die Sitzung im Arbeitsspeicher. Ohne Unterbefehl
   startet Classic mit der bisherigen Serverauswahl und lokalen Shell-Befehlen.
 - Über der Eingabe stehen Charakterwerte, die letzten zwei Meldungen und die
   laufende Szene. `kino` wechselt zwischen schmalem Streifen und großem Bild.

@@ -1,5 +1,44 @@
 # Terminalanzeige
 
+## Wem gehört die Eingabe?
+
+Der native Aufruf läuft für genau eine Aktion. Nur die Argumente hinter
+`rpg` oder die einzelne direkt gelesene Zeile bei `rpg eingabe` kommen als
+Spielzug infrage. Die Shell bleibt für ihre eigenen Befehle, Verlauf, Aliase
+und Arbeitsverzeichnis zuständig. Sie wertet Sonderzeichen in der Befehlszeile
+wie üblich **vor** dem Programmstart aus. Nutze für Freitext `rpg eingabe`.
+Ein einzelnes `exit` beendet die Shell. Für das Spiel nutze `rpg logout`.
+
+- `rpg` startet die verdeckte Anmeldung oder zeigt bei vorhandener Sitzung den Status.
+- `rpg status` gibt Werte, Meldungen und Tätigkeit aus. Umleiten ist möglich.
+- `rpg --seconds 12 --gif-rows 10 kino` spielt kurz die persönliche Szene.
+  **Q** oder **Enter** kehrt sofort zur Shell zurück. Im Textmodus siehst du den Status.
+- `shellrpg-pangae` öffnet einen eigenen Spielprompt. Die Figur steht in der
+  Statuszeile. Es gibt keinen lokalen Befehlsinterpreter. Mit `ende` verlässt
+  du die Spielansicht. Eine parallel laufende Native-Sitzung bleibt bestehen.
+
+## Native-Sitzung
+
+Die verdeckte Anmeldung speichert für weitere Aufrufe eine Sitzungskennung
+und den Figurennamen. Das Passwort wird nicht gespeichert. Behandle die
+Sitzungsdatei wie einen Schlüssel. Bei gemeinsam genutzten Rechnern verwende
+ein eigenes Betriebssystemkonto oder spiele direkt in Pangae. Das Schließen
+eines Fensters meldet Native nicht ab. Verwende dafür `rpg logout`.
+Bei einer unterbrochenen Verbindung kann die Sitzung am Server weiterbestehen.
+
+- Linux und BSD verwenden `$XDG_RUNTIME_DIR/shellrpg-native/atlas.session`.
+  Fehlt die Variable, gilt `~/.shellrpg-native/atlas.session`. Die Datei
+  enthält die Sitzungskennung im Klartext. Das private Verzeichnis gehört
+  dir und hat Modus `0700`, die Datei erhält `0600`.
+- Windows verwendet `%LOCALAPPDATA%\ShellRPG-Native\atlas.session` und
+  verschlüsselt die Sitzungsdaten mit der Windows-Datenschutz-API für dein
+  Benutzerkonto. Bei einem Fehler bricht das Speichern ab.
+
+Siehe [XDG-Laufzeitverzeichnis](https://specifications.freedesktop.org/basedir/latest/)
+und [Windows CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+## Laufende Spielansicht
+
 Im Spiel belegen die fünf Bereiche im Normalfall je eine Zeile.
 
 1. HP, Mana, Gold, Level und XP. Ein Strich kennzeichnet fehlende Werte. Ein aktueller UpdateWulf-Hinweis kann folgen.

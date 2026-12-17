@@ -64,7 +64,16 @@ Es werden keine Vorlagen ausgeführt und keine Shellprofile geändert.
 
 ## Reproduktion
 
-Mit `python3 tools/portable.py` entsteht `dist/shellrpg-client.pyz` aus dem
-Quellbaum. Die Datei muss dieselbe SHA-256-Prüfsumme wie die portable Fassung
-haben. Die sechs mitgelieferten Schleifen lassen sich optional mit
+Mit `python3 tools/portable.py` entstehen der kombinierte Client sowie Native
+und Pangae im Verzeichnis `dist`. Vergleiche alle drei Dateien mit
+`portable/SHA256SUMS`. Die beiden Atlas-Archive starten jeweils direkt und
+enthalten keinen Classic-Interpreter.
+
+Prüfe für beide Clients `--gif-test --tageslauf` in einem echten Terminal.
+Bei gesetztem `NO_COLOR` ist monochrome Bewegung zu erwarten. Prüfe RGB separat
+in einem farbfähigen Testprozess ohne `NO_COLOR` und ohne `CLICOLOR=0`.
+Vergleiche danach Prompt und Terminalmodus vor und nach dem Aufruf. Nur die
+Pangae-Vorschau darf bei diesen beiden Clients den Spielprompt anzeigen.
+
+Die sechs mitgelieferten Schleifen lassen sich optional mit
 `python3 tools/make_scenes.py`, librsvg und ImageMagick neu zeichnen.
